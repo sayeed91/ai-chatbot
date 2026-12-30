@@ -1,6 +1,8 @@
-# AI Chatbot for small shops
+# AI Chatbot for WhatsApp, Messenger and Instagram
 
-An AI sales assistant that answers your customers on **WhatsApp, Messenger and Instagram**, takes orders, and calls a person when one is needed. Your team follows everything in one inbox, on a phone or computer.
+An open-source AI sales assistant for small online shops. It answers your customers on **WhatsApp, Facebook Messenger and Instagram**, takes orders, and calls a person when one is needed. Your team follows everything in one shared inbox, on a phone or computer.
+
+It works with **Claude** or **Gemini**, uses Meta's official APIs, and runs on your own **Cloudflare Workers** account.
 
 You describe your shop in a form. No programming is needed for that.
 
