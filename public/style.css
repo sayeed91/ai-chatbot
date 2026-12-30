@@ -75,6 +75,8 @@ button { cursor: pointer; }
 .customer-row b { font-weight: 600; }
 .customer-row .count { justify-self: end; min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--accent); color: var(--card); font-size: 0.8125rem; text-align: center; }
 .customer-row .need { grid-column: 1 / -1; color: var(--alert); font-size: 0.875rem; }
+.hint { padding: 10px 12px; border-top: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 0.875rem; }
+.composer[inert] { opacity: 0.5; }
 .empty { margin: auto; padding: 32px; max-width: 360px; text-align: center; color: var(--muted); }
 .quick { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; background: var(--card); border-top: 1px solid var(--line); }
 .quick .button { min-height: 36px; font-size: 0.875rem; }

@@ -64,7 +64,19 @@ async function refreshChat() {
   find("#chat-name").textContent = customer.name || customer.id;
   find("#chat-state").textContent = `${pausedUntil ? `Bot off until ${until}` : "Bot on"} · ${channelName(id)}`;
   find("#toggle-bot").textContent = pausedUntil ? "Turn bot on" : "Turn bot off";
+  showReplyBox(customer, messages);
   drawMessages(find("#messages"), messages, shop.timezone);
+}
+
+/** Until the customer has written, Meta allows no message, except the one private answer to a comment, which the bot has sent. */
+function showReplyBox(customer, messages) {
+  const isLocked = !customer.last_customer_at;
+  const hasCommented = messages.some(({ author, text }) => author === "event" && text.startsWith("Commented on a post:"));
+  const reason = hasCommented ? "This customer only commented on a post." : "This customer has not messaged you yet.";
+  find("#hint").textContent = `${reason} You can reply here once they message you.`;
+  find("#hint").hidden = !isLocked;
+  find("#quick").hidden = isLocked || !shop.quickReplies.length;
+  find("#composer").inert = isLocked;
 }
 
 async function refresh() {
@@ -123,7 +135,6 @@ function setUpChat() {
       return choice;
     }),
   );
-  find("#quick").hidden = !shop.quickReplies.length;
 
   find("#back").addEventListener("click", () => open(""));
   find("#toggle-bot").addEventListener("click", () =>
