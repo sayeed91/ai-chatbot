@@ -3,20 +3,23 @@
 
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { json } from "node:stream/consumers";
-import { ImportProblem, mergeProducts, readFile, readLink } from "./import/index.ts";
-import { findProblems, type Product, type ShopConfig } from "../src/shop/config.ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { buffer, json } from "node:stream/consumers";
+import { ImportProblem, readLink } from "./import/index.ts";
+import { findProblems, NO_PRODUCTS, type ShopConfig } from "../src/shop/config.ts";
 import { CONFIG_FILE, ROOT } from "./project.ts";
 
 const PORT = Number(process.env.PORT ?? 4321);
 const ADDRESS = `http://localhost:${PORT}`;
 
+const PRODUCT_FILES = "product-files";
+
 const FILES: Record<string, [string, string]> = {
   "/": ["form.html", "text/html"],
   "/example-products.csv": ["../examples/products.csv", "text/csv"],
   "/form.css": ["form.css", "text/css"],
+  "/import.js": ["import.js", "text/javascript"],
   "/form.js": ["form.js", "text/javascript"],
   "/defaults.js": ["defaults.js", "text/javascript"],
 };
@@ -32,14 +35,21 @@ const server = createServer(async (request, response) => {
   if (request.method === "GET" && request.url === "/config") return send(200, "application/json", readFileSync(CONFIG_FILE));
 
   if (request.method === "POST" && request.url === "/config") {
-    const config = await json(request).catch(() => null);
-    const problems = findProblems(config);
+    const config = (await json(request).catch(() => null)) as ShopConfig | null;
+    const isWaiting = Boolean(config?.productSources?.length); // Claude adds the products during setup
+    const problems = findProblems(config).filter((problem) => !(isWaiting && problem === NO_PRODUCTS));
     if (!problems.length) writeFileSync(CONFIG_FILE, `${JSON.stringify(config, null, 2)}\n`);
     return send(200, "application/json", JSON.stringify({ problems }));
   }
 
   if (request.method === "POST" && request.url === "/import") {
-    return send(200, "application/json", JSON.stringify(await importProducts((await json(request)) as ImportRequest)));
+    const { link } = (await json(request)) as { link: string };
+    return send(200, "application/json", JSON.stringify(await readProducts(link)));
+  }
+
+  if (request.method === "POST" && request.url?.startsWith("/file?")) {
+    const name = new URL(request.url, ADDRESS).searchParams.get("name") ?? "";
+    return send(200, "application/json", JSON.stringify({ path: keepFile(name, await buffer(request)) }));
   }
 
   const [file, type] = FILES[request.url ?? ""] ?? [];
@@ -47,24 +57,22 @@ const server = createServer(async (request, response) => {
   send(200, type, readFileSync(join(ROOT, "setup", file)));
 });
 
-interface ImportRequest {
-  file?: { name: string; base64: string };
-  link?: string;
-  shop: ShopConfig["shop"];
-  products: Product[];
-  replace: boolean;
+/** The products of a website or an online table. The form shows them before anything is saved. */
+async function readProducts(link: string) {
+  try {
+    return { found: await readLink(link) };
+  } catch (error) {
+    if (!(error instanceof ImportProblem)) console.error(error);
+    return { problem: (error as Error).message };
+  }
 }
 
-/** The new product list. Nothing is saved yet: the person looks through it in the form first. */
-async function importProducts({ file, link, shop, products, replace }: ImportRequest) {
-  try {
-    const found = file ? readFile(file.name, Buffer.from(file.base64, "base64")) : await readLink(link ?? "");
-    return mergeProducts(shop, products, found, replace);
-  } catch (error) {
-    if (error instanceof ImportProblem) return { problem: error.message };
-    console.error(error);
-    return { problem: `The products can't be read: ${(error as Error).message}` };
-  }
+/** Keeps a PDF, photo or Word file for Claude to read. Returns its path in the project. */
+function keepFile(name: string, bytes: Uint8Array): string {
+  const safe = basename(name).replace(/[^\p{L}\p{M}\p{N}._ -]/gu, "_").replace(/^\.+/, "");
+  mkdirSync(join(ROOT, PRODUCT_FILES), { recursive: true });
+  writeFileSync(join(ROOT, PRODUCT_FILES, safe || "file"), bytes);
+  return `${PRODUCT_FILES}/${safe || "file"}`;
 }
 
 server.listen(PORT, "localhost", () => {

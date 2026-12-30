@@ -8,7 +8,7 @@ Start with `npm install` and `npm run check`. The check lists what is still open
 
 1. **Shop information.** Read `shop.config.json`.
    - If the shop is still "Demo Shop", run `npm run form` in the background, give them the address and wait until they have saved. If they would rather tell you in the chat, write the file yourself.
-   - Many products: see "Adding products" below.
+   - If `productSources` lists files or links, the person already gave you their products. Read each one as in "Adding products" below, then empty the list. If a file in `product-files/` is missing, ask them to put it there.
    - Then look for gaps: products without a description or photo link, a missing delivery charge, questions customers will surely ask. Ask about them together, in one short message. Never invent a price, a fact or a promise.
 2. **Keys.** Run `npm run keys`. Ask whether they want Claude or Gemini, and tell them what `docs/whatsapp-rules.md` says about Gemini's free tier. Set `AI_PROVIDER` in `wrangler.jsonc`. They paste the API key into `.dev.vars` themselves.
 3. **Try it here.** Run `npm run dev` in the background and let them chat at `http://localhost:8787/try/`. Fix the texts and facts until they are happy.

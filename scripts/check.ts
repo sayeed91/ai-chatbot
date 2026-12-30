@@ -13,8 +13,11 @@ const { whatsapp, messenger, instagram } = shop.channels;
 /** About 50,000 tokens. The AI reads the product list for every answer. */
 const LONG_CATALOG = 200_000;
 
+const sources = shop.productSources ?? [];
+
 const open: [boolean, string][] = [
   [wrangler.includes("PASTE-YOUR-DATABASE-ID"), "The database id is missing in wrangler.jsonc (docs/2-put-online.md)."],
+  [sources.length > 0, `Products still have to be read from: ${sources.join(", ")}. In Claude Code, write: Set up my shop`],
   [provider === "demo", 'The bot gives demo answers. Choose "claude" or "gemini" as AI_PROVIDER in wrangler.jsonc.'],
   [provider === "claude" && !secrets.ANTHROPIC_API_KEY, "ANTHROPIC_API_KEY is missing in .dev.vars."],
   [provider === "gemini" && !secrets.GEMINI_API_KEY, "GEMINI_API_KEY is missing in .dev.vars."],

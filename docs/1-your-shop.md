@@ -6,7 +6,7 @@ Everything the bot knows about your shop is in `shop.config.json`. The easiest w
 npm run form
 ```
 
-It works without this command too: open `setup/form.html` with a double click, fill it in, and put the downloaded `shop.config.json` in the project folder. Only importing products needs the command.
+It works without this command too: open `setup/form.html` with a double click, fill it in, and put the downloaded `shop.config.json` in the project folder. Everything works there, except that a website or Google Sheet isn't read at once: the link is noted, and Claude reads it during setup.
 
 ## Many products at once
 
@@ -17,7 +17,8 @@ In the form, under **Products**, choose a file or paste a link. You see what was
 | An Excel (`.xlsx`) or CSV file | Choose it. Exports from Shopify, Google Merchant Center and Meta's catalog work as they are. |
 | A Google Sheet | Set it to "Anyone with the link can view" and paste the link |
 | Your own website | Paste its link. Shopify and WooCommerce shops are read completely, other sites from their product pages if these have a description for search engines (most shop systems add it). |
-| A PDF, a Word file, a photo of a price list, a messy table, or a website that can't be read | Open this folder in Claude Code and write "Add the products from …" with the name of the file or the link |
+| A PDF, a Word file or a photo of a price list | Choose it. The form keeps it for Claude, which reads it when you write "Set up my shop". |
+| A messy table, or a website that can't be read | Open this folder in Claude Code and write "Add the products from …" with the name of the file or the link |
 
 A table needs a row with column names. Only `Name` and `Price` are required. [examples/products.csv](../examples/products.csv) shows the rest:
 

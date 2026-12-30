@@ -6,6 +6,7 @@
     <title>Your shop, your chatbot</title>
     <link rel="stylesheet" href="form.css" />
     <script src="defaults.js" defer></script>
+    <script src="import.js" defer></script>
     <script src="form.js" defer></script>
   </head>
   <body>
@@ -63,25 +64,26 @@
           <h3>Add many products at once</h3>
           <div class="pair">
             <label>
-              <span>From an Excel or CSV file</span>
-              <input type="file" id="import-file" accept=".xlsx,.csv,.tsv" />
-              <small>The first row has the column names. Only Name and Price are needed. <a href="example-products.csv" download>Download an example</a></small>
+              <span>Upload a file</span>
+              <input type="file" id="import-file" accept=".xlsx,.csv,.tsv,.pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" />
+              <small><b>Excel or CSV:</b> added right away. The first row needs the column names, with at least Name and Price. <a href="../examples/products.csv" id="example" download="example-products.csv">Download an example</a></small>
+              <small><b>PDF, Word or a photo of a price list:</b> Claude reads it when it sets up your shop.</small>
             </label>
             <label>
-              <span>From your website or a Google Sheet</span>
+              <span>Or paste a link</span>
               <input id="import-link" inputmode="url" placeholder="https://" />
-              <small>The link of your shop, one category or one product. Use only a website that is yours.</small>
+              <small>Your own website, one category, one product, or a Google Sheet.</small>
             </label>
           </div>
           <div class="row">
             <button type="button" class="button strong" id="import-start">Get the products</button>
-            <label class="check"><input type="checkbox" id="import-replace" /><span>Remove the products below first</span></label>
+            <label class="check" id="replace"><input type="checkbox" id="import-replace" /><span>Remove the products below first</span></label>
           </div>
           <div id="import-result" role="status"></div>
-          <details>
-            <summary>Something else: a PDF, a photo of a price list, a Word file</summary>
-            <p>Put the file in this project's folder. When you have saved this page, open the folder in Claude Code and write: <code>Add the products from</code> and the name of the file.</p>
-          </details>
+          <div id="waiting" hidden>
+            <h3>Claude will read these during setup</h3>
+            <ul id="sources"></ul>
+          </div>
         </div>
         <div class="row" id="product-tools">
           <strong id="product-count"></strong>

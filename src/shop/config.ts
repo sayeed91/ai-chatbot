@@ -39,6 +39,8 @@ export interface ShopConfig {
   };
   assistant: { language: string; tone: string; rules: string[] };
   products: Product[];
+  /** Files and links that Claude still has to read products from, during setup. The bot doesn't use them. */
+  productSources?: string[];
   delivery: { areas: DeliveryArea[]; freeFrom: number | null; time: string };
   payment: string;
   faq: { question: string; answer: string }[];
@@ -70,6 +72,8 @@ const isHour = (value: unknown) => Number.isInteger(value) && (value as number) 
 const isLink = (value: unknown) => typeof value === "string" && /^https:\/\/\S+$/.test(value);
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 
+export const NO_PRODUCTS = "products is empty. Add at least one product.";
+
 /** Every problem in the file, in plain words. An empty list means it is ready to use. */
 export function findProblems(input: unknown): string[] {
   const problems: string[] = [];
@@ -99,8 +103,9 @@ export function findProblems(input: unknown): string[] {
   check(isText(assistant.tone), "assistant.tone is empty.");
   check(isList(assistant.rules) && assistant.rules.every(isText), "assistant.rules must be a list of sentences.");
 
+  check(config.productSources === undefined || (isList(config.productSources) && config.productSources.every(isText)), "productSources must be a list of files and links.");
   if (!isList(products) || !products.length) {
-    problems.push("products is empty. Add at least one product.");
+    problems.push(NO_PRODUCTS);
   } else {
     const ids = new Set<string>();
     const checkItem = (item: ProductOption | Product, where: string) => {

@@ -1,22 +1,19 @@
 // Reads the sheets of an Excel file (.xlsx). Such a file is a zip archive with XML files inside.
 
-import { inflateRawSync } from "node:zlib";
 import type { Row } from "./table.ts";
 import { decodeEntities } from "./text.ts";
 import { ImportProblem } from "./types.ts";
 
-const MAX_SIZE = 200 * 1024 * 1024;
-
 /** The rows of every sheet, in the order of the tabs. */
-export function readXlsx(file: Uint8Array): Row[][] {
+export async function readXlsx(file: Uint8Array): Promise<Row[][]> {
   try {
-    const parts = unzip(Buffer.from(file));
-    const xml = (name: string) => (parts.get(name)?.() ?? "").replace(/<(\/?)\w+:/g, "<$1"); // some programs write <x:row>
-    const texts = blocks(xml("xl/sharedStrings.xml"), "si").map(({ content }) => textIn(content));
-    const targets = new Map(blocks(xml("xl/_rels/workbook.xml.rels"), "Relationship").map(({ attributes }) => [attribute(attributes, "Id"), attribute(attributes, "Target")]));
-    const sheets = blocks(xml("xl/workbook.xml"), "sheet").map(({ attributes }) => targets.get(attribute(attributes, "r:id")) ?? "");
+    const parts = unzip(file);
+    const xml = async (name: string) => ((await parts.get(name)?.()) ?? "").replace(/<(\/?)\w+:/g, "<$1"); // some programs write <x:row>
+    const texts = blocks(await xml("xl/sharedStrings.xml"), "si").map(({ content }) => textIn(content));
+    const targets = new Map(blocks(await xml("xl/_rels/workbook.xml.rels"), "Relationship").map(({ attributes }) => [attribute(attributes, "Id"), attribute(attributes, "Target")]));
+    const sheets = blocks(await xml("xl/workbook.xml"), "sheet").map(({ attributes }) => targets.get(attribute(attributes, "r:id")) ?? "");
     if (!sheets.length) throw new Error("no sheets");
-    return sheets.map((target) => readSheet(xml(target.startsWith("/") ? target.slice(1) : `xl/${target}`), texts));
+    return await Promise.all(sheets.map(async (target) => readSheet(await xml(target.startsWith("/") ? target.slice(1) : `xl/${target}`), texts)));
   } catch {
     throw new ImportProblem("This Excel file can't be opened. If it has a password, remove it. Or save it as CSV and try again.");
   }
@@ -68,22 +65,24 @@ function textIn(xml: string): string {
 }
 
 /** The files in a zip archive, each opened only when it is needed. */
-function unzip(zip: Buffer): Map<string, () => string> {
-  const files = new Map<string, () => string>();
-  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));
-  let entry = zip.readUInt32LE(end + 16);
-  for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
-    const method = zip.readUInt16LE(entry + 10);
-    const size = zip.readUInt32LE(entry + 20);
-    const nameLength = zip.readUInt16LE(entry + 28);
-    const header = zip.readUInt32LE(entry + 42);
-    const name = zip.toString("utf8", entry + 46, entry + 46 + nameLength);
+function unzip(zip: Uint8Array): Map<string, () => Promise<string>> {
+  const files = new Map<string, () => Promise<string>>();
+  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+  let end = zip.length - 22;
+  while (view.getUint32(end, true) !== 0x06054b50) end--; // runs out of the file when it isn't a zip archive
+  let entry = view.getUint32(end + 16, true);
+  for (let left = view.getUint16(end + 10, true); left > 0; left--) {
+    const method = view.getUint16(entry + 10, true);
+    const size = view.getUint32(entry + 20, true);
+    const nameLength = view.getUint16(entry + 28, true);
+    const header = view.getUint32(entry + 42, true);
+    const name = new TextDecoder().decode(zip.subarray(entry + 46, entry + 46 + nameLength));
     files.set(name, () => {
-      const start = header + 30 + zip.readUInt16LE(header + 26) + zip.readUInt16LE(header + 28);
-      const data = zip.subarray(start, start + size);
-      return (method === 0 ? data : inflateRawSync(data, { maxOutputLength: MAX_SIZE })).toString("utf8");
+      const start = header + 30 + view.getUint16(header + 26, true) + view.getUint16(header + 28, true);
+      const data = new Blob([zip.slice(start, start + size) as Uint8Array<ArrayBuffer>]);
+      return new Response(method === 0 ? data : data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
     });
-    entry += 46 + nameLength + zip.readUInt16LE(entry + 30) + zip.readUInt16LE(entry + 32);
+    entry += 46 + nameLength + view.getUint16(entry + 30, true) + view.getUint16(entry + 32, true);
   }
   return files;
 }

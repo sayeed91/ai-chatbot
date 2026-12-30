@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { deflateRawSync } from "node:zlib";
+import { bundle, BUNDLE } from "../scripts/import/bundle.ts";
 import { ImportProblem, mergeProducts, readFile, readLink } from "../scripts/import/index.ts";
 import { findProblems } from "../src/shop/config.ts";
 import { demoShop } from "./helpers.ts";
@@ -45,16 +46,16 @@ function website(pages: Record<string, unknown>): typeof fetch {
   }) as unknown as typeof fetch;
 }
 
-test("the example table gives products the shop can use", () => {
+test("the example table gives products the shop can use", async () => {
   const shop = demoShop();
-  const found = readFile("products.csv", readFileSync(join(import.meta.dirname, "../examples/products.csv")));
+  const found = await readFile("products.csv", readFileSync(join(import.meta.dirname, "../examples/products.csv")));
   const { products, added } = mergeProducts(shop.shop, [], found, true);
   assert.equal(added, 3);
   assert.deepEqual(products[0].options?.map(({ id, price, inStock }) => [id, price, inStock]), [["ceramic-mug-white", 12, true], ["ceramic-mug-blue", 14, true], ["ceramic-mug-black", 14, false]]);
   assert.deepEqual(findProblems({ ...shop, products }), []);
 });
 
-test("an Excel file is read from the sheet that has the products", () => {
+test("an Excel file is read from the sheet that has the products", async () => {
   const cell = (reference: string, text: string) => `<c r="${reference}" t="inlineStr"><is><t>${text}</t></is></c>`;
   const file = xlsx({
     "xl/workbook.xml": '<workbook><sheets><sheet name="Info" r:id="rId1"/><sheet name="List" r:id="rId2"/></sheets></workbook>',
@@ -65,36 +66,36 @@ test("an Excel file is read from the sheet that has the products", () => {
       <row r="4"><c r="A4" t="s"><v>1</v></c><c r="B4"/><c r="C4"><v>19.989999999999998</v></c><c r="D4"><v>0</v></c></row>
       <row r="6">${cell("A6", "Lamp")}${cell("C6", "ask us")}</row></sheetData></worksheet>`,
   });
-  const { products, notes } = readFile("Products.XLSX", file);
+  const { products, notes } = await readFile("Products.XLSX", file);
   assert.deepEqual(products.map(({ name, price, inStock }) => [name, price, inStock]), [["Pepper mill", 19.99, false]]);
   assert.match(notes[0], /^Row 6 \(Lamp\).*not a price/);
-  assert.throws(() => readFile("a.xlsx", Buffer.from("not a zip file at all, only some text")), ImportProblem);
+  await assert.rejects(() => readFile("a.xlsx", Buffer.from("not a zip file at all, only some text")), ImportProblem);
 });
 
-test("tables from Shopify and Google are understood", () => {
-  const shopify = csv(
+test("tables from Shopify and Google are understood", async () => {
+  const shopify = await csv(
     'Handle,Title,Body (HTML),Option1 Value,Variant Price,Variant Inventory Qty,Image Src,Status\nshirt,Shirt,"<p>Soft &amp; light,\nmade of ""cotton""</p>",S,19.99,3,https://x.example/1.jpg,active\nshirt,,,M,21.99,0,,\nshirt,,,,,,https://x.example/2.jpg,\nhat,Hat,,Default Title,9.50,,,active\nold,Old,,Default Title,1.00,,,draft\n',
   );
   assert.deepEqual(shopify.products.map(({ name, price, options }) => [name, price, options.map((o) => `${o.label} ${o.price} ${o.inStock}`)]), [["Shirt", 19.99, ["S 19.99 true", "M 21.99 false"]], ["Hat", 9.5, []]]);
   assert.equal(shopify.products[0].description, 'Soft & light, made of "cotton"');
   assert.deepEqual(shopify.notes, []);
 
-  const google = csv("id\ttitle\tprice\tsale_price\tavailability\timage_link\n1\tCup\t12.00 USD\t10.00 USD\tout_of_stock\thttp://x.example/c.jpg");
+  const google = await csv("id\ttitle\tprice\tsale_price\tavailability\timage_link\n1\tCup\t12.00 USD\t10.00 USD\tout_of_stock\thttp://x.example/c.jpg");
   assert.deepEqual([google.products[0].price, google.products[0].inStock, google.products[0].image], [10, false, "https://x.example/c.jpg"]);
 });
 
-test("rows that can't be used are named, and a price is never guessed", () => {
-  const { products, notes } = csv("Name;Price\nCup;1.234,50\nBowl;10 - 20\nVase;\n;5\nCup;3");
+test("rows that can't be used are named, and a price is never guessed", async () => {
+  const { products, notes } = await csv("Name;Price\nCup;1.234,50\nBowl;10 - 20\nVase;\n;5\nCup;3");
   assert.deepEqual(products.map(({ name, price }) => [name, price]), [["Cup", 1234.5]]);
   assert.deepEqual(notes.map((note) => note.slice(0, 5)), ["Row 3", "Row 4", "Row 5", "Row 6"]);
-  assert.throws(() => csv("Thing,Money\nCup,3"), /"Name" and "Price".*Thing, Money/);
-  assert.throws(() => csv(""), /empty/);
-  assert.throws(() => readFile("list.pdf", new Uint8Array()), /Claude Code/);
+  await assert.rejects(() => csv("Thing,Money\nCup,3"), /"Name" and "Price".*Thing, Money/);
+  await assert.rejects(() => csv(""), /empty/);
+  await assert.rejects(() => readFile("list.pdf", new Uint8Array()), /Claude Code/);
 });
 
-test("importing again updates products and keeps their ids and other names", () => {
+test("importing again updates products and keeps their ids and other names", async () => {
   const shop = demoShop();
-  const { products, added, updated } = mergeProducts(shop.shop, shop.products, csv("Name,Price,Colour\nceramic mug,13,Blue\nMug,5,\nMug!,6,"), false);
+  const { products, added, updated } = mergeProducts(shop.shop, shop.products, await csv("Name,Price,Colour\nceramic mug,13,Blue\nMug,5,\nMug!,6,"), false);
   assert.deepEqual([added, updated, products.length], [2, 1, 5]);
   assert.deepEqual([products[0].id, products[0].keywords, products[0].options?.[0].id], ["mug", ["mug", "cup"], "mug-blue"]);
   assert.deepEqual(products.slice(3).map(({ id }) => id), ["mug-2", "mug-3"]);
@@ -154,4 +155,8 @@ test("a Google Sheet is downloaded as a table", async () => {
     return new Response("Name,Price\nCup,3", { headers: { "content-type": "text/csv" } });
   }) as unknown as typeof fetch;
   assert.equal((await readLink("https://docs.google.com/spreadsheets/d/abc-1/edit#gid=7", sheet)).products[0].price, 3);
+});
+
+test("the shop form has the newest import code", async () => {
+  assert.equal(readFileSync(BUNDLE, "utf8"), await bundle(), "Run: npm run build-form");
 });

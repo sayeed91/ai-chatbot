@@ -48,6 +48,8 @@ details.item > :not(summary) { margin-bottom: 12px; }
 #product-search { flex: 1 1 200px; }
 #products { max-height: 70vh; overflow-y: auto; }
 .import { display: grid; gap: 16px; padding: 16px; border-radius: 10px; background: var(--page); }
+#sources { padding: 0; list-style: none; }
+#sources li { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
 .import li { overflow-wrap: anywhere; }
 #import-result:empty { display: none; }
 #import-result { white-space: pre-line; max-height: 260px; overflow-y: auto; }

@@ -48,6 +48,7 @@ function showProducts() {
 
 function countProducts() {
   const count = LISTS.product.inside().children.length;
+  find("#replace").hidden = !count;
   find("#product-tools").hidden = count < 2;
   find("#product-count").textContent = `${count} products`;
   find("#product-search").hidden = count < 10;
@@ -107,9 +108,8 @@ function show() {
   const country = Object.keys(COUNTRIES).find((name) => COUNTRIES[name].timezone === config.shop.timezone && COUNTRIES[name].callingCode === config.shop.customerPhone.callingCode);
   find("#country").value = country ?? "";
   find("#region").open = !country;
-  const isDemo = config.shop.name === "Demo Shop";
-  find("#demo").hidden = !isDemo;
-  if (isServed) find("#import-replace").checked = isDemo;
+  find("#demo").hidden = config.shop.name !== "Demo Shop";
+  showSources();
 }
 
 function read() {
@@ -189,7 +189,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   read();
-  if (!config.products.length) return say("Add at least one product.");
+  if (!config.products.length && !config.productSources?.length) return say("Add at least one product, or a file or link with your products.");
   if (!isServed) return download();
   try {
     const response = await fetch("/config", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(config) });
@@ -226,6 +226,7 @@ find("#product-search").addEventListener("keydown", (event) => event.key === "En
 
 find("#clear").addEventListener("click", () => {
   config = emptyShop();
+  find("#import-replace").checked = false;
   show();
   find("[name='shop.name']").focus();
 });
@@ -239,44 +240,87 @@ find("#country").addEventListener("change", ({ target }) => {
 
 // ---- Many products at once ----
 
-function readBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1] ?? "");
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
+const TABLE = /\.(xlsx|csv|tsv)$/i;
+const showImport = (...content) => find("#import-result").replaceChildren(...content.map((part) => (typeof part === "string" ? paragraph(part) : part)));
+
+async function post(path, body) {
+  const response = await fetch(path, { method: "POST", body });
+  if (!response.ok) throw new Error(`The form answered with ${response.status}.`);
+  return response.json();
+}
+
+function addFound(found) {
+  const { products, added, updated, notes } = productImport.mergeProducts(config.shop, config.products, found, find("#import-replace").checked);
+  config.products = products;
+  showProducts();
+  find("#import-replace").checked = false;
+  showImport(`${added} added, ${updated} updated. Look through them below, then save this page.`, ...(notes.length ? [bulletList(notes)] : []));
+}
+
+/** Notes a file or link that needs Claude to read it. */
+function addSource(source) {
+  config.productSources = [...new Set([...(config.productSources ?? []), source])];
+  // The demo shop's products aren't the shop's own.
+  if (find("#import-replace").checked) config.products = [];
+  find("#import-replace").checked = false;
+  showProducts();
+  showSources();
+}
+
+function showSources() {
+  const sources = config.productSources ?? [];
+  find("#waiting").hidden = !sources.length;
+  find("#sources").replaceChildren(
+    ...sources.map((source) => {
+      const remove = Object.assign(document.createElement("button"), { type: "button", className: "button", textContent: "Remove" });
+      remove.addEventListener("click", () => {
+        config.productSources = config.productSources.filter((other) => other !== source);
+        showSources();
+      });
+      const item = document.createElement("li");
+      item.append(source, remove);
+      return item;
+    }),
+  );
+}
+
+async function importFile(file) {
+  if (TABLE.test(file.name)) return addFound(await productImport.readFile(file.name, new Uint8Array(await file.arrayBuffer())));
+  if (isServed) {
+  find("#example").href = "/example-products.csv";
+    addSource((await post(`/file?${new URLSearchParams({ name: file.name })}`, file)).path);
+    showImport(`${file.name} is ready for Claude. Fill in the rest and save this page.`);
+  } else {
+    addSource(`product-files/${file.name}`);
+    showImport(`${file.name} is noted. A page opened like this can't copy files, so please put it in the project folder yourself, in a folder named product-files.`);
+  }
+}
+
+async function importLink(link) {
+  if (!isServed) {
+    addSource(link);
+    return showImport("The link is noted. Claude reads the products from it when it sets up your shop. To see them here right away, start this form with npm run form.");
+  }
+  showImport("Reading the products. A big website can take a few minutes.");
+  const { found, problem } = await post("/import", JSON.stringify({ link }));
+  if (found) return addFound(found);
+  if (/\.\S/.test(link)) addSource(link);
+  showImport(problem);
 }
 
 async function importProducts() {
-  const result = find("#import-result");
-  const button = find("#import-start");
   const [file] = find("#import-file").files;
   const link = find("#import-link").value.trim();
-  if (Boolean(file) === Boolean(link)) {
-    result.textContent = file ? "Choose a file or write a link, not both." : "Choose a file or write a link first.";
-    return;
-  }
+  if (Boolean(file) === Boolean(link)) return showImport(file ? "Choose a file or write a link, not both." : "Choose a file or write a link first.");
+  const button = find("#import-start");
   read();
   button.disabled = true;
-  result.textContent = link ? "Reading the products. A big website can take a few minutes." : "Reading the products.";
   try {
-    const source = file ? { file: { name: file.name, base64: await readBase64(file) } } : { link };
-    const body = JSON.stringify({ ...source, shop: config.shop, products: config.products, replace: find("#import-replace").checked });
-    const response = await fetch("/import", { method: "POST", headers: { "content-type": "application/json" }, body });
-    const { problem, products, added, updated, notes } = await response.json();
-    if (problem) {
-      result.textContent = problem;
-      return;
-    }
-    config.products = products;
-    showProducts();
+    await (file ? importFile(file) : importLink(link));
     find("#import-file").value = "";
     find("#import-link").value = "";
-    find("#import-replace").checked = false;
-    result.replaceChildren(paragraph(`${added} added, ${updated} updated. Look through them below, then save this page.`), ...(notes.length ? [bulletList(notes)] : []));
-  } catch {
-    result.textContent = "That didn't work: the form is no longer running. Start it again with npm run form.";
+  } catch (error) {
+    showImport(error instanceof TypeError ? "That didn't work. If you closed the form's window, start it again with npm run form." : error.message);
   } finally {
     button.disabled = false;
   }
@@ -301,9 +345,11 @@ fillChoices(find("#country"), Object.keys(COUNTRIES), "Choose, or fill in the pa
 if (isServed) {
   fetch("/config")
     .then((response) => response.json())
-    .then((saved) => (config = saved))
+    .then((saved) => {
+      config = saved;
+      find("#import-replace").checked = config.shop.name === "Demo Shop"; // the first import replaces the demo products
+    })
     .finally(show);
 } else {
-  find("#import").replaceChildren(paragraph("To add many products at once from a file or your website, start this form with: npm run form"));
   show();
 }

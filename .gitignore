@@ -5,3 +5,6 @@ node_modules/
 # Passwords and tokens. Never commit these.
 .dev.vars
 .env*
+
+# Price lists the shop form keeps for Claude to read.
+product-files/

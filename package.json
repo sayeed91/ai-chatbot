@@ -11,6 +11,7 @@
   "scripts": {
     "form": "node scripts/form.ts",
     "import": "node scripts/import.ts",
+    "build-form": "node scripts/build-form.ts",
     "keys": "node scripts/keys.ts",
     "check": "node scripts/check.ts",
     "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261119.1",
     "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "wrangler": "4.177.0"
   }

@@ -14,7 +14,7 @@ const replace = process.argv.includes("--replace");
 try {
   if (!source) throw new ImportProblem("Name a file or a link: npm run import -- products.xlsx");
   const config: ShopConfig = JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
-  const found = existsSync(source) ? readFile(basename(source), readFileSync(source)) : await readLink(source);
+  const found = existsSync(source) ? await readFile(basename(source), readFileSync(source)) : await readLink(source);
   const { products, added, updated, notes } = mergeProducts(config.shop, config.products, found, replace);
   writeFileSync(CONFIG_FILE, `${JSON.stringify({ ...config, products }, null, 2)}\n`);
   console.log(`✔ ${added} products added, ${updated} updated. shop.config.json now has ${products.length}.`);

@@ -44,7 +44,7 @@ npm run form
 
 ![The shop form](docs/images/form.jpg)
 
-**Have hundreds of products?** Don't type them. Give the form an Excel or CSV file, a Google Sheet, or the link of your own website, and it fills in names, prices, photos, sizes and stock. [How it works](docs/1-your-shop.md#many-products-at-once)
+**Have hundreds of products?** Don't type them. Give the form an Excel or CSV file, a PDF, a photo of your price list, a Google Sheet, or the link of your own website. It fills in names, prices, photos, sizes and stock, or lets Claude read what it can't. [How it works](docs/1-your-shop.md#many-products-at-once)
 
 ![Adding many products from a file or a link](docs/images/import.jpg)
 
