@@ -1,0 +1,6 @@
+Name,Price,Description,Option,In stock,Photo,Link,Other names
+Ceramic Mug,12.00,"White ceramic mug, 350 ml. Safe in the microwave.",White,yes,https://example.com/mug-white.jpg,https://example.com/mug,"mug, cup"
+Ceramic Mug,14.00,,Blue,yes,https://example.com/mug-blue.jpg,,
+Ceramic Mug,14.00,,Black,no,,,
+Dotted Notebook,8.00,"A5 notebook, 160 dotted pages, soft cover.",,yes,https://example.com/notebook.jpg,https://example.com/notebook,"notebook, journal"
+Gift Box,24.00,"One white mug, one notebook and a pen in a ribbon box.",,yes,,https://example.com/gift-box,"gift, present"

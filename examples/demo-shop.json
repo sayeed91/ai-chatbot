@@ -1,0 +1,96 @@
+{
+  "shop": {
+    "name": "Demo Shop",
+    "description": "An online shop for mugs, notebooks and small gifts.",
+    "website": "https://example.com",
+    "phone": "+1 202-555-0100",
+    "timezone": "America/New_York",
+    "currency": { "symbol": "$", "words": ["dollars", "USD"] },
+    "customerPhone": { "callingCode": "1", "pattern": "^[2-9]\\d{9}$", "example": "202-555-0123" }
+  },
+  "assistant": {
+    "language": "Simple English. If the customer writes another language, answer in that language.",
+    "tone": "Warm, polite and short, like a helpful person in the shop.",
+    "rules": [
+      "Never offer a discount. If someone asks for a lower price, say politely that prices are fixed.",
+      "Do not promise an exact delivery date."
+    ]
+  },
+  "products": [
+    {
+      "id": "mug",
+      "name": "Ceramic Mug",
+      "description": "White ceramic mug, 350 ml. Safe in the microwave.",
+      "price": 12,
+      "inStock": true,
+      "image": "",
+      "url": "https://example.com/mug",
+      "keywords": ["mug", "cup"],
+      "options": [
+        { "id": "mug-white", "label": "White", "price": 12, "inStock": true },
+        { "id": "mug-blue", "label": "Blue", "price": 14, "inStock": true },
+        { "id": "mug-black", "label": "Black", "price": 14, "inStock": false }
+      ]
+    },
+    {
+      "id": "notebook",
+      "name": "Dotted Notebook",
+      "description": "A5 notebook, 160 dotted pages, soft cover.",
+      "price": 8,
+      "inStock": true,
+      "image": "",
+      "url": "https://example.com/notebook",
+      "keywords": ["notebook", "journal"],
+      "options": []
+    },
+    {
+      "id": "gift-box",
+      "name": "Gift Box",
+      "description": "One white mug, one notebook and a pen in a ribbon box.",
+      "price": 24,
+      "inStock": true,
+      "image": "",
+      "url": "https://example.com/gift-box",
+      "keywords": ["gift", "present"],
+      "options": []
+    }
+  ],
+  "delivery": {
+    "areas": [
+      { "id": "city", "name": "In the city", "fee": 4 },
+      { "id": "country", "name": "Rest of the country", "fee": 7 }
+    ],
+    "freeFrom": null,
+    "time": "Usually 1-2 days in the city and 2-4 days in the rest of the country."
+  },
+  "payment": "Cash on delivery only. The customer pays when the parcel arrives.",
+  "faq": [
+    { "question": "Can I return a product?", "answer": "Yes, within 3 days if it is unused. Our team arranges it." },
+    { "question": "Do you have a physical shop?", "answer": "No, we sell online only." }
+  ],
+  "orders": { "numberPrefix": "DS-" },
+  "messages": {
+    "orderConfirmed": "Thank you! We have your order.\n\nOrder number: {number}\n{items}\nDelivery: {delivery}\nTotal: {total}\n\nName: {name}\nPhone: {phone}\nAddress: {address}",
+    "handoff": "Someone from our team will reply to you soon.",
+    "error": "Sorry, something went wrong. Someone from our team will reply to you soon.",
+    "followUp": "If you have any more questions, just write. To order, send your name, phone number and address.",
+    "commentPrivate": "Hello, and thank you for your comment.\n\n{product}\n\nWhich one would you like?",
+    "commentPublic": [
+      "We have sent you the details in a message.",
+      "Details are in your inbox. Please check your message requests too."
+    ]
+  },
+  "quickReplies": ["Hello! How can we help?", "Your order has been sent.", "Thank you!"],
+  "comments": {
+    "enabled": false,
+    "interestWords": ["price", "cost", "how much", "order", "buy", "available", "details", "inbox", "?"],
+    "complaintWords": ["fake", "fraud", "scam", "refund", "complaint", "broken", "bad", "never arrived"]
+  },
+  "followUp": { "enabled": true, "afterHours": 4, "quietFrom": 22, "quietUntil": 8 },
+  "bot": { "mode": "test", "testers": [], "pauseHours": 12 },
+  "channels": {
+    "whatsapp": { "number": "", "phoneNumberId": "", "accountId": "" },
+    "messenger": { "pageName": "", "pageId": "" },
+    "instagram": { "username": "", "accountId": "" }
+  }
+}

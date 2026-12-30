@@ -1,0 +1,25 @@
+# Passwords and tokens. `npm run keys` copies this file to .dev.vars and fills in the first three.
+# .dev.vars stays on your computer: Git ignores it. Never paste these values in a chat or an issue.
+
+# --- Made for you by `npm run keys` ---
+INBOX_PASSWORD=
+META_VERIFY_TOKEN=
+VAPID_PRIVATE_JWK=
+
+# --- AI: fill in the one you chose in wrangler.jsonc (AI_PROVIDER) ---
+# Claude: https://platform.claude.com -> API keys
+ANTHROPIC_API_KEY=
+# Gemini: https://aistudio.google.com -> API keys. Also turns customers' voice notes into text.
+GEMINI_API_KEY=
+
+# --- Meta (docs/3-connect-meta.md shows where each one is) ---
+META_APP_SECRET=
+WHATSAPP_TOKEN=
+MESSENGER_TOKEN=
+# Only for answering comments on Facebook posts
+FACEBOOK_COMMENT_TOKEN=
+INSTAGRAM_TOKEN=
+
+# --- Optional: alerts for the team in Telegram ---
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=

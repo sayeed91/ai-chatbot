@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Inbox</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="inbox.js"></script>
+  </head>
+  <body>
+    <form id="login" hidden>
+      <h1>Team inbox</h1>
+      <label class="stack">Password <input class="field" type="password" autocomplete="current-password" required /></label>
+      <button class="button main">Log in</button>
+    </form>
+
+    <main id="app" class="inbox" hidden>
+      <section class="pane list" aria-label="Chats">
+        <header class="bar">
+          <div class="grow"><h1 id="shop-name"></h1></div>
+          <button class="button" id="open-orders">Orders</button>
+          <button class="button" id="open-settings">Settings</button>
+        </header>
+        <p class="notice" id="mode" hidden></p>
+        <form class="filters" id="filters">
+          <input class="field" type="search" name="search" placeholder="Search name, number or order" aria-label="Search" />
+          <div>
+            <select class="field" name="status" aria-label="Status">
+              <option value="">All chats</option>
+              <option value="need">Needs a person</option>
+              <option value="bot">With the bot</option>
+              <option value="order">Ordered</option>
+              <option value="done">Done</option>
+            </select>
+            <select class="field" name="channel" aria-label="Channel">
+              <option value="">All channels</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="messenger">Messenger</option>
+              <option value="instagram">Instagram</option>
+              <option value="web">Test chat</option>
+            </select>
+          </div>
+        </form>
+        <div class="customers" id="customers"></div>
+      </section>
+
+      <section class="pane chat" aria-label="Chat">
+        <p class="empty" id="no-chat">Choose a chat to read it and answer.</p>
+        <div class="pane" id="chat" hidden>
+          <header class="bar">
+            <button class="button icon back" id="back" aria-label="Back to the chats">‹</button>
+            <button class="grow" id="open-details"><b id="chat-name"></b><div class="muted" id="chat-state"></div></button>
+            <button class="button" id="toggle-bot"></button>
+          </header>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="quick" id="quick"></div>
+          <form class="composer" id="composer">
+            <button class="button icon" type="button" id="attach" aria-label="Send a photo or file">＋</button>
+            <input type="file" id="file" hidden />
+            <textarea class="field" rows="1" placeholder="Write a message" aria-label="Message"></textarea>
+            <button class="button main">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="orders">
+      <header><h1>Orders</h1><button class="button" data-close>Close</button></header>
+      <div id="order-list"></div>
+    </dialog>
+
+    <dialog id="details">
+      <header><h1>Customer</h1><button class="button" data-close>Close</button></header>
+      <div class="stack">
+        <p>Id: <b id="customer-id"></b></p>
+        <label class="stack">Note for the team <textarea class="field" id="note" rows="4"></textarea></label>
+        <button class="button main" id="save-note">Save note</button>
+        <button class="button" id="mark-done">Mark this chat as done</button>
+      </div>
+    </dialog>
+
+    <dialog id="settings">
+      <header><h1>Settings</h1><button class="button" data-close>Close</button></header>
+      <div class="stack">
+        <label class="stack">Notifications on this device
+          <select class="field" id="notifications">
+            <option value="off">Off</option>
+            <option value="need">Only orders and chats that need a person</option>
+            <option value="all">Every customer message</option>
+          </select>
+        </label>
+        <p class="muted">On an iPhone, first open this page in Safari, tap Share and choose “Add to Home Screen”.</p>
+        <p><a href="/try/">Open the test chat</a></p>
+        <button class="button" id="logout">Log out</button>
+      </div>
+    </dialog>
+
+    <p id="message" role="status" hidden></p>
+  </body>
+</html>

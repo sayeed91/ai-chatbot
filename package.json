@@ -1,0 +1,32 @@
+{
+  "name": "ai-chatbot",
+  "version": "1.0.0",
+  "description": "AI sales assistant for small shops on WhatsApp, Messenger and Instagram, with a team inbox.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "form": "node scripts/form.ts",
+    "import": "node scripts/import.ts",
+    "keys": "node scripts/keys.ts",
+    "check": "node scripts/check.ts",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "secrets": "node scripts/secrets.ts",
+    "deploy": "npm run check && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "connect": "node scripts/connect.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.10.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261119.1",
+    "@types/node": "^24.0.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  }
+}

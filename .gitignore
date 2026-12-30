@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.DS_Store
+
+# Passwords and tokens. Never commit these.
+.dev.vars
+.env*

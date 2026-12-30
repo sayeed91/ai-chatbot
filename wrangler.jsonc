@@ -1,0 +1,33 @@
+{
+  // Cloudflare settings. Shop information goes in shop.config.json, passwords and tokens in .dev.vars.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-chatbot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The inbox and the test chat: plain web pages, served as they are.
+  "assets": { "directory": "./public" },
+
+  // One small object per customer keeps their chat and answers them in order.
+  "durable_objects": {
+    "bindings": [
+      { "name": "CUSTOMERS", "class_name": "Customer" },
+      { "name": "FILES", "class_name": "SharedFile" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Customer", "SharedFile"] }],
+
+  // Messages and orders. Create it with `npx wrangler d1 create ai-chatbot` and paste the id here.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ai-chatbot", "database_id": "PASTE-YOUR-DATABASE-ID", "migrations_dir": "migrations" }
+  ],
+
+  "vars": {
+    // "claude", "gemini", or "demo" (no key needed: simple built-in answers, only for trying things out)
+    "AI_PROVIDER": "demo",
+    "CLAUDE_MODEL": "claude-haiku-5-5",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
+  },
+  "observability": { "enabled": true }
+}

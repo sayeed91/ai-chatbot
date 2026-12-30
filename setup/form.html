@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your shop, your chatbot</title>
+    <link rel="stylesheet" href="form.css" />
+    <script src="defaults.js" defer></script>
+    <script src="form.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Tell the bot about your shop</h1>
+      <p>Fill in this page and save it. These are the only facts the bot tells your customers.</p>
+    </header>
+
+    <form id="form" novalidate>
+      <div class="demo" id="demo" hidden>
+        <p>This page now shows the demo shop.</p>
+        <button type="button" class="button" id="clear">Clear it and write my own</button>
+      </div>
+
+      <section>
+        <h2>Shop</h2>
+        <label><span>Shop name</span><input name="shop.name" required /></label>
+        <label><span>What you sell, in one sentence</span><input name="shop.description" required /></label>
+        <div class="pair">
+          <label><span>Phone number for customers</span><input name="shop.phone" inputmode="tel" /></label>
+          <label><span>Website (leave empty if none)</span><input name="shop.website" type="url" placeholder="https://" /></label>
+        </div>
+        <label>
+          <span>Country</span>
+          <select id="country"></select>
+          <small>This fills in the currency, the time and what a phone number looks like.</small>
+        </label>
+        <details id="region">
+          <summary>Currency, time and phone numbers</summary>
+          <div class="pair">
+            <label><span>Currency sign</span><input name="shop.currency.symbol" required /></label>
+            <label><span>Other ways to write it, with commas</span><input name="shop.currency.words" data-words /><small>In every language your customers use, such as: euro, EUR. The bot needs these to check its prices.</small></label>
+            <label><span>Time zone</span><input name="shop.timezone" list="timezones" required /></label>
+            <label><span>Country code for phone numbers</span><input name="shop.customerPhone.callingCode" inputmode="numeric" pattern="\d{1,4}" required /></label>
+          </div>
+          <datalist id="timezones"></datalist>
+        </details>
+      </section>
+
+      <section>
+        <h2>Where customers write to you</h2>
+        <p>Fill in only the ones you use.</p>
+        <div class="pair">
+          <label><span>WhatsApp number</span><input name="channels.whatsapp.number" inputmode="tel" /></label>
+          <label><span>Facebook Page name</span><input name="channels.messenger.pageName" /></label>
+          <label><span>Instagram username</span><input name="channels.instagram.username" /></label>
+        </div>
+        <label class="check"><input type="checkbox" name="comments.enabled" /><span>Also answer comments on posts</span></label>
+        <p class="warning">Don't write any password or token on this page. Those go in the .dev.vars file later.</p>
+      </section>
+
+      <section>
+        <h2>Products</h2>
+        <div class="import" id="import">
+          <h3>Add many products at once</h3>
+          <div class="pair">
+            <label>
+              <span>From an Excel or CSV file</span>
+              <input type="file" id="import-file" accept=".xlsx,.csv,.tsv" />
+              <small>The first row has the column names. Only Name and Price are needed. <a href="example-products.csv" download>Download an example</a></small>
+            </label>
+            <label>
+              <span>From your website or a Google Sheet</span>
+              <input id="import-link" inputmode="url" placeholder="https://" />
+              <small>The link of your shop, one category or one product. Use only a website that is yours.</small>
+            </label>
+          </div>
+          <div class="row">
+            <button type="button" class="button strong" id="import-start">Get the products</button>
+            <label class="check"><input type="checkbox" id="import-replace" /><span>Remove the products below first</span></label>
+          </div>
+          <div id="import-result" role="status"></div>
+          <details>
+            <summary>Something else: a PDF, a photo of a price list, a Word file</summary>
+            <p>Put the file in this project's folder. When you have saved this page, open the folder in Claude Code and write: <code>Add the products from</code> and the name of the file.</p>
+          </details>
+        </div>
+        <div class="row" id="product-tools">
+          <strong id="product-count"></strong>
+          <label id="product-search"><input type="search" placeholder="Find a product" aria-label="Find a product" /></label>
+        </div>
+        <div id="products"></div>
+        <button type="button" class="button" data-add="product">+ Add a product</button>
+      </section>
+
+      <section>
+        <h2>Delivery and payment</h2>
+        <div id="areas"></div>
+        <button type="button" class="button" data-add="area">+ Add an area</button>
+        <div class="pair">
+          <label><span>Free delivery from this amount (empty if never)</span><input name="delivery.freeFrom" type="number" min="0" step="any" /></label>
+          <label><span>How long delivery takes</span><input name="delivery.time" /></label>
+        </div>
+        <label><span>How customers pay</span><input name="payment" required /></label>
+      </section>
+
+      <section>
+        <h2>How the bot talks</h2>
+        <label><span>Language</span><input name="assistant.language" required /><small>Any language works. Write the ready-made messages below in it too.</small></label>
+        <label><span>Tone</span><input name="assistant.tone" required /></label>
+        <label><span>Your rules, one per line</span><textarea name="assistant.rules" rows="4" data-list></textarea></label>
+        <details>
+          <summary>Ready-made messages to customers</summary>
+          <label><span>When an order is confirmed</span><textarea name="messages.orderConfirmed" rows="10" required></textarea></label>
+          <label><span>When a person is called</span><textarea name="messages.handoff" rows="2" required></textarea></label>
+          <label><span>When something goes wrong</span><textarea name="messages.error" rows="2" required></textarea></label>
+          <label class="check"><input type="checkbox" name="followUp.enabled" /><span>Remind a customer once if they stop answering</span></label>
+          <label><span>The reminder</span><textarea name="messages.followUp" rows="2" required></textarea></label>
+          <label><span>Private message after a comment</span><textarea name="messages.commentPrivate" rows="5" required></textarea></label>
+          <label><span>Answers under a comment, one per line</span><textarea name="messages.commentPublic" rows="3" data-list required></textarea></label>
+          <label><span>Quick replies for your team, one per line</span><textarea name="quickReplies" rows="3" data-list></textarea></label>
+        </details>
+      </section>
+
+      <section>
+        <h2>Questions customers often ask</h2>
+        <div id="faq"></div>
+        <button type="button" class="button" data-add="question">+ Add a question</button>
+      </section>
+
+      <div class="finish">
+        <button class="button main">Save</button>
+        <div id="result" role="status"></div>
+      </div>
+    </form>
+
+    <template id="product">
+      <details class="item">
+        <summary><span data-title>New product</span></summary>
+        <div class="pair">
+          <label><span>Product name</span><input name="name" required /></label>
+          <label><span>Price</span><input name="price" type="number" min="0" step="any" required /></label>
+        </div>
+        <label><span>Description</span><textarea name="description" rows="2"></textarea></label>
+        <div class="pair">
+          <label><span>Photo link</span><input name="image" type="url" placeholder="https://" /></label>
+          <label><span>Product page link</span><input name="url" type="url" placeholder="https://" /></label>
+        </div>
+        <label><span>Other names customers use, with commas</span><input name="keywords" /></label>
+        <div data-options></div>
+        <div class="row">
+          <label class="check"><input type="checkbox" name="inStock" checked /><span>In stock</span></label>
+          <button type="button" class="button" data-add="option">+ Colour or size</button>
+          <button type="button" class="button remove">Remove</button>
+        </div>
+      </details>
+    </template>
+
+    <template id="option">
+      <fieldset class="item inner row">
+        <label><span>Colour or size</span><input name="label" required /></label>
+        <label><span>Price</span><input name="price" type="number" min="0" step="any" required /></label>
+        <label class="check"><input type="checkbox" name="inStock" checked /><span>In stock</span></label>
+        <button type="button" class="button remove">Remove</button>
+      </fieldset>
+    </template>
+
+    <template id="area">
+      <fieldset class="item row">
+        <label><span>Area</span><input name="name" required /></label>
+        <label><span>Delivery charge</span><input name="fee" type="number" min="0" step="any" required /></label>
+        <button type="button" class="button remove">Remove</button>
+      </fieldset>
+    </template>
+
+    <template id="question">
+      <fieldset class="item">
+        <label><span>Question</span><input name="question" required /></label>
+        <label><span>Answer</span><textarea name="answer" rows="2" required></textarea></label>
+        <div class="row"><button type="button" class="button remove">Remove</button></div>
+      </fieldset>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <title>Test chat</title>
+    <link rel="icon" href="/inbox/icon-192.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="try.js"></script>
+  </head>
+  <body>
+    <form id="login" hidden>
+      <h1>Test chat</h1>
+      <label class="stack">Password <input class="field" type="password" autocomplete="current-password" required /></label>
+      <button class="button main">Log in</button>
+    </form>
+
+    <main id="app" class="try" hidden>
+      <header class="bar">
+        <div class="grow"><h1 id="shop-name"></h1><p class="muted">Write as a customer. Test orders are saved like real ones.</p></div>
+        <button class="button" id="restart">New chat</button>
+        <a href="/inbox/">Inbox</a>
+      </header>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <input class="field" placeholder="Write a message" aria-label="Message" autocomplete="off" />
+        <button class="button main">Send</button>
+      </form>
+    </main>
+    <p id="message" role="status" hidden></p>
+  </body>
+</html>
